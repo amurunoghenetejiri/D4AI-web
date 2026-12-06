@@ -64,6 +64,7 @@ async function cloudflareChat(messages: Msg[]): Promise<string | null> {
         role: m.role === "assistant" ? "assistant" : "user",
         content: String(m.content || "").slice(0, 12000),
       }))],
+      max_tokens: 4096,
     }),
   });
   if (!res.ok) {
