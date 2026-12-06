@@ -87,7 +87,7 @@ async function generateD4Image(prompt: string): Promise<{ url: string; model: st
   };
 }
 
-export const Route = createFileRoute("/")({
+export const Route = createFileRoute("/index/d4exam-monolith/backup")({
   ssr: false,
   validateSearch: (s: Record<string, unknown>) => ({
     from: typeof s.from === "string" ? s.from : undefined,

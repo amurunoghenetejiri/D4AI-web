@@ -1,0 +1,2 @@
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/web-DEhPaTKo.js","assets/dist-BSHs01r2.js"])))=>i.map(i=>d[i]);
+import{registerPlugin as e}from"./dist-BSHs01r2.js";import{r as t}from"./index-CcjX8ta0.js";var n=e(`SplashScreen`,{web:()=>t(()=>import(`./web-DEhPaTKo.js`).then(e=>new e.SplashScreenWeb),__vite__mapDeps([0,1]))});export{n as SplashScreen};

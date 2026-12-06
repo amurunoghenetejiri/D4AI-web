@@ -1,0 +1,3 @@
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/src-DVZtXP6l.js","assets/index-CcjX8ta0.js"])))=>i.map(i=>d[i]);
+import{S as e,r as t}from"./index-CcjX8ta0.js";async function n(n,r){let{createWorker:i}=await t(async()=>{let{createWorker:t}=await import(`./src-DVZtXP6l.js`).then(t=>e(t.default,1));return{createWorker:t}},__vite__mapDeps([0,1])),a=await i(`eng`,1,{logger:e=>{if(!r)return;let t=typeof e.progress==`number`?e.progress:0;r({status:String(e.status||`processing`),progress:t})}});try{return((await a.recognize(n)).data?.text||``).replace(/\r\n/g,`
+`).trim()}finally{await a.terminate().catch(()=>void 0)}}export{n as runImageOcr};

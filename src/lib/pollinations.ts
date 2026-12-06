@@ -1,4 +1,4 @@
-/** D4AI brain — Pollinations "openai" model for text, reasoning and vision. */
+/** D4AI brain — Pollinations + helpers for text, vision and image gen. */
 
 const SYSTEM = `You are D4AI — a personal AI assistant by D4TECH (Creating Solutions, Innovating Lives).
 Creator: Amurun Destiny O, founder and CEO of D4TECH.
@@ -7,7 +7,7 @@ Always identify as D4AI only. Be clear, helpful, and COMPLETE every answer.
 CRITICAL for code:
 - Always return FULL working code, never cut off mid-function or mid-file.
 - Put every code sample in a fenced markdown block with a language tag, e.g. \`\`\`python
-- Prefer one complete file (or clear multi-file sections) so the user can copy the whole block.
+- Prefer one complete file so the user can copy the whole block.
 - Do not stop early; finish the program, imports, and a short usage note after the code.`;
 
 type PollinationsPart =
@@ -63,7 +63,7 @@ export async function askD4AI(
     if (res.ok && raw) {
       try {
         const json = JSON.parse(raw) as {
-          choices?: { message?: { content?: string }; finish_reason?: string }[];
+          choices?: { message?: { content?: string } }[];
         };
         const content = json.choices?.[0]?.message?.content?.trim();
         if (content) return content;
@@ -75,49 +75,8 @@ export async function askD4AI(
     /* fallback */
   }
 
-  // Stream fallback for longer answers (coding)
-  try {
-    const res = await fetch("https://text.pollinations.ai/openai", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "text/event-stream" },
-      body: JSON.stringify({ ...body, stream: true }),
-      signal: signal ?? null,
-      cache: "no-store",
-    });
-    if (res.ok && res.body) {
-      const reader = res.body.getReader();
-      const decoder = new TextDecoder();
-      let buffer = "";
-      let out = "";
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        buffer += decoder.decode(value, { stream: true });
-        const lines = buffer.split("\n");
-        buffer = lines.pop() || "";
-        for (const line of lines) {
-          const trimmed = line.trim();
-          if (!trimmed.startsWith("data:")) continue;
-          const payload = trimmed.slice(5).trim();
-          if (!payload || payload === "[DONE]") continue;
-          try {
-            const j = JSON.parse(payload) as {
-              choices?: { delta?: { content?: string }; message?: { content?: string } }[];
-            };
-            out += j.choices?.[0]?.delta?.content || j.choices?.[0]?.message?.content || "";
-          } catch {
-            /* skip */
-          }
-        }
-      }
-      if (out.trim()) return out.trim();
-    }
-  } catch {
-    /* ignore */
-  }
-
   const prompt = encodeURIComponent(
-    `You are D4AI. Reply with COMPLETE answers. For code use full fenced blocks.\n\nUser: ${message}`,
+    `You are D4AI. Reply COMPLETE answers. For code use full fenced blocks.\n\nUser: ${message}`,
   );
   const res2 = await fetch(`https://text.pollinations.ai/${prompt}`, {
     signal: signal ?? null,
@@ -126,4 +85,50 @@ export async function askD4AI(
   const t = (await res2.text()).trim();
   if (t && !t.startsWith("<")) return t;
   throw new Error("D4AI model unreachable. Check internet and try again.");
+}
+
+export function pollinationsImageUrl(
+  prompt: string,
+  opts?: { model?: string; width?: number; height?: number; enhance?: boolean; seed?: number },
+): string {
+  const model = opts?.model || "flux";
+  const width = opts?.width || 1024;
+  const height = opts?.height || 1024;
+  const params = new URLSearchParams({
+    width: String(width),
+    height: String(height),
+    model,
+    nologo: "true",
+  });
+  if (opts?.enhance) params.set("enhance", "true");
+  if (opts?.seed != null) params.set("seed", String(opts.seed));
+  return `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?${params.toString()}`;
+}
+
+export function isImageGenRequest(text: string): boolean {
+  const t = String(text || "").toLowerCase();
+  return (
+    /\b(draw|generate|create|make)\b.{0,40}\b(image|picture|photo|illustration|logo|art)\b/.test(t) ||
+    /\b(image of|picture of|photo of)\b/.test(t)
+  );
+}
+
+export function extractImagePrompt(text: string): string {
+  const t = String(text || "").trim();
+  const m = t.match(
+    /(?:draw|generate|create|make)\s+(?:me\s+)?(?:an?\s+)?(?:image|picture|photo|illustration|logo|art)\s+(?:of\s+)?(.+)/i,
+  );
+  if (m?.[1]) return m[1].trim();
+  return t.replace(/^(please\s+)?(draw|generate|create|make)\s+(me\s+)?/i, "").trim() || t;
+}
+
+export function pickImageModel(_prompt: string): string {
+  return "flux";
+}
+
+export function enhanceImagePrompt(prompt: string): string {
+  const p = String(prompt || "").trim();
+  if (!p) return "high quality digital art";
+  if (p.length > 200) return p;
+  return `${p}, high quality, detailed, sharp focus`;
 }
