@@ -46,7 +46,7 @@ const SYSTEM =
   "If the user told you their name or personal facts, remember and use them. " +
   "Never say [Name] as a placeholder — use the real name from memory. " +
   "For math: first state the final answer, then clear step-by-step solution. " +
-  "Be detailed when helpful, but not bloated.";
+  "ALWAYS finish the full answer — never cut off mid-code. Put code in fenced markdown blocks with a language tag. Be detailed when coding.";
 
 async function cloudflareChat(messages: Msg[]): Promise<string | null> {
   const account = cfAccount();

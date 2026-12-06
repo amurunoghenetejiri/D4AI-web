@@ -894,10 +894,12 @@ function CodeBlock({ lang, content, dark }: { lang: string; content: string; dar
             type="button"
             className="rounded-md px-2 py-0.5 font-semibold hover:bg-white/10"
             onClick={() => {
-              void navigator.clipboard.writeText(content);
+              void navigator.clipboard.writeText(content).then(() => {
+                try { (window as any).__d4ai_copy_toast = Date.now(); } catch {}
+              });
             }}
           >
-            Copy
+            Copy code
           </button>
         </div>
       </div>
@@ -909,7 +911,7 @@ function CodeBlock({ lang, content, dark }: { lang: string; content: string; dar
           srcDoc={content}
         />
       ) : (
-        <pre className={cn("max-h-64 max-w-full overflow-auto p-3 text-[11px] leading-relaxed break-all whitespace-pre-wrap sm:text-[12px]", dark ? "text-slate-100" : "text-slate-800")}>
+        <pre className={cn("max-h-[min(70vh,28rem)] max-w-full overflow-auto p-3 text-[11px] leading-relaxed break-all whitespace-pre-wrap sm:text-[12px]", dark ? "text-slate-100" : "text-slate-800")}>
           <code>{content}</code>
         </pre>
       )}
