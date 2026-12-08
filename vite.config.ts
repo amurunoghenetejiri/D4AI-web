@@ -1,6 +1,6 @@
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
-/** Pin Node 20 for Vercel serverless; SPA shell so / always has HTML. */
+/** D4AI on Vercel with SPA prerender + Node 20 functions. */
 export default defineConfig({
   tanstackStart: {
     spa: { enabled: true },
