@@ -1,9 +1,15 @@
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
-/** D4AI on Vercel — pin Node 20 (24 breaks many Vercel regions). */
+/**
+ * SPA-first on Vercel so the chat UI loads even if SSR functions fail.
+ * API routes (/api/d4ai/*) still run as serverless functions.
+ */
 export default defineConfig({
   tanstackStart: {
     server: { entry: "server" },
+    spa: {
+      enabled: true,
+    },
   },
   nitro: {
     preset: "vercel",
